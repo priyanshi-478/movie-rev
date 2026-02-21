@@ -14,20 +14,25 @@ const Index = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [allMovies, topRatedMovies] = await Promise.all([
-          movieApi.getAll(),
-          movieApi.getTopRated(),
-        ]);
+        const allMovies = await movieApi.getAll();
         setMovies(allMovies);
-        setTopRated(topRatedMovies);
-      } catch (error) {
-        console.error('Failed to fetch movies:', error);
+  
+        // Top rated is OPTIONAL
+        try {
+          const topRatedMovies = await movieApi.getTopRated();
+          setTopRated(topRatedMovies);
+        } catch {
+          setTopRated([]);
+        }
+      } catch (err) {
+        console.error(err);
       } finally {
         setIsLoading(false);
       }
     };
     fetchData();
   }, []);
+  
 
   const featuredMovie = movies[0];
   const actionMovies = movies.filter((m) => m.genre.includes('Action'));
